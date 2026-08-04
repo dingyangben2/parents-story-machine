@@ -348,6 +348,15 @@
       rq.onerror = () => rej(rq.error);
     });
   }
+  async function idbDelete(k) {
+    const db = await idbOpen();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(k);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
 
   // ---------- 播放 ----------
   let player = $("#player");
@@ -433,6 +442,30 @@
     const sys = SYSTEM_VOICES.find((v) => v.gender === (role === "papa" ? "male" : "female"));
     return sys ? sys.voice_id : "female-shaonv";
   }
+  function isClonedVoice(voiceId) {
+    if (!voiceId) return false;
+    const mode = getMode();
+    const arr = mode === "tcloud" ? getTcCloned() : getCloned();
+    return arr.some((c) => String(c.voice_id) === String(voiceId));
+  }
+  function deleteClonedVoice(voiceId) {
+    const mode = getMode();
+    if (mode === "tcloud") {
+      saveTcCloned(getTcCloned().filter((c) => String(c.voice_id) !== String(voiceId)));
+      [LS.tcPapa, LS.tcMama].forEach((k) => { if (localStorage.getItem(k) === String(voiceId)) localStorage.removeItem(k); });
+    } else {
+      saveCloned(getCloned().filter((c) => String(c.voice_id) !== String(voiceId)));
+      [LS.papa, LS.mama].forEach((k) => { if (localStorage.getItem(k) === String(voiceId)) localStorage.removeItem(k); });
+    }
+    if (localStorage.getItem(LS.narrator) === String(voiceId)) localStorage.removeItem(LS.narrator);
+    idbDelete("sample_" + voiceId).catch(() => {});
+  }
+  function updateDelNarratorBtn() {
+    const btn = $("#delNarratorBtn");
+    const sel = $("#narratorSelect");
+    if (!btn || !sel) return;
+    btn.style.display = isClonedVoice(sel.value) ? "inline-flex" : "none";
+  }
   function refreshNarratorSelect() {
     const sel = $("#narratorSelect");
     if (!sel) return;
@@ -444,13 +477,13 @@
     if (mode === "tcloud") {
       TENCENT_VOICES.forEach((s) => opts.push({ v: s.voice_type, l: "🔊 " + s.label }));
       getTcCloned().forEach((c) => {
-        if (!opts.find((o) => o.v === c.voice_id))
+        if (!opts.find((o) => String(o.v) === String(c.voice_id)))
           opts.push({ v: c.voice_id, l: "🧬 " + c.label });
       });
     } else {
       SYSTEM_VOICES.forEach((s) => opts.push({ v: s.voice_id, l: "🔊 " + s.label }));
       getCloned().forEach((c) => {
-        if (!opts.find((o) => o.v === c.voice_id))
+        if (!opts.find((o) => String(o.v) === String(c.voice_id)))
           opts.push({ v: c.voice_id, l: "🧬 " + c.label });
       });
     }
@@ -458,6 +491,7 @@
     sel.innerHTML = opts.map((o) => '<option value="' + o.v + '">' + esc(o.l) + "</option>").join("");
     if (prev && sel.querySelector('[value="' + prev + '"]')) sel.value = prev;
     else sel.value = opts[1].v; // 默认妈妈
+    updateDelNarratorBtn();
   }
   function renderClonedList() {
     const mode = getMode();
@@ -807,8 +841,22 @@
     // 声纹下拉变更记忆
     $("#papaSelect").addEventListener("change", (e) => localStorage.setItem(LS.papa, e.target.value));
     $("#mamaSelect").addEventListener("change", (e) => localStorage.setItem(LS.mama, e.target.value));
-    // 讲述人选择记忆
-    $("#narratorSelect").addEventListener("change", (e) => localStorage.setItem(LS.narrator, e.target.value));
+    // 讲述人选择记忆 + 删除按钮显隐
+    $("#narratorSelect").addEventListener("change", (e) => {
+      localStorage.setItem(LS.narrator, e.target.value);
+      updateDelNarratorBtn();
+    });
+    $("#delNarratorBtn").addEventListener("click", () => {
+      const sel = $("#narratorSelect");
+      const voiceId = sel && sel.value;
+      const label = sel && sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].text;
+      if (!isClonedVoice(voiceId)) return;
+      if (!confirm("确定要删除「" + label + "」这个克隆声线吗？删除后不可恢复，需要重新上传录音克隆。")) return;
+      deleteClonedVoice(voiceId);
+      refreshNarratorSelect();
+      refreshVoiceSelects();
+      renderClonedList();
+    });
     // 情绪选择记忆 + 初始化下拉
     const emoSel = $("#emotionSelect");
     emoSel.innerHTML = EMOTIONS.map((e) => '<option value="' + e.key + '">' + e.label + "</option>").join("");
@@ -817,6 +865,25 @@
 
     // 连通性测试
     $("#testMmBtn").addEventListener("click", () => testMiniMaxConnectivity($("#cloneStatus")));
+
+    // 已克隆声纹列表：删除 / 刷新（事件委托）
+    $("#clonedList").addEventListener("click", (e) => {
+      const t = e.target;
+      if (t && t.dataset && t.dataset.del) {
+        const voiceId = t.dataset.del;
+        const item = (getMode() === "tcloud" ? getTcCloned() : getCloned()).find((c) => String(c.voice_id) === String(voiceId));
+        const label = item ? item.label : "该声线";
+        if (!confirm("确定要删除「" + esc(label) + "」吗？删除后不可恢复。")) return;
+        deleteClonedVoice(voiceId);
+        refreshNarratorSelect();
+        refreshVoiceSelects();
+        renderClonedList();
+        return;
+      }
+      if (t && t.dataset && t.dataset.refresh) {
+        refreshCloned(t.dataset.refresh, t.dataset.role, t);
+      }
+    });
 
     // 设置密钥 + 模式
     $("#gearBtn").addEventListener("click", () => {

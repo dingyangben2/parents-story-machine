@@ -115,6 +115,7 @@ input[type=range] { width: 100%; }
 }
 .narrator-bar .lab { font-size: 14px; font-weight: 700; white-space: nowrap; }
 .narrator-bar select { flex: 0 1 auto; min-width: 96px; }
+.narrator-bar button.del-narrator { padding: 6px 8px; font-size: 14px; line-height: 1; }
 .audio-link { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--blue-d); }
 .spinner {
   display: inline-block; width: 14px; height: 14px; border: 2px solid #fff;
