@@ -1,0 +1,12 @@
+{
+  "name": "爸妈故事机",
+  "short_name": "故事机",
+  "description": "用爸爸妈妈的声音给宝宝念故事、唱儿歌的免费小应用",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF6EE",
+  "theme_color": "#FFF1E6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

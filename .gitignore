@@ -1,0 +1,14 @@
+# 腾讯云密钥（含 SecretId/SecretKey），绝不进仓库
+tcloud_config.json
+__pycache__/
+*.pyc
+.DS_Store
+
+# 工作记忆（含内部投研笔记等，不对外）
+.workbuddy/
+
+# 个人声音样本（用于克隆声纹，属隐私，体积大）
+*.m4a
+
+# 本地服务日志
+*.log
