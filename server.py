@@ -72,6 +72,7 @@ button.secondary{background:#fff;color:#333;border:1px solid #ccc}
 <div class="tip">「对话」页用混元大模型当大脑。支持 TokenHub key（推荐）和老混元 key；默认走 TokenHub 国内端点、模型 hy3。密钥同样只存本机。</div>
 <button id="test" type="button">🧪 先测试连接（推荐）</button>
 <button id="save" class="secondary" type="button">保存</button>
+<a href="/" style="display:block;text-align:center;margin-top:14px;padding:12px;background:#fff;color:#333;border:1px solid #ccc;border-radius:8px;font-size:15px;text-decoration:none;">← 返回故事机</a>
 <div class="msg" id="msg"></div>
 <script>
 const $=s=>document.getElementById(s);
