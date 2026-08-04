@@ -103,6 +103,24 @@
         <div class="actions">
           <button class="btn" id="testMmBtn">🌐 测试 MiniMax 连通性</button>
         </div>
+
+        <div class="section-title">自定义声纹（克隆任意人的声音）</div>
+        <p class="tip">除了爸爸妈妈，你也可以克隆爷爷奶奶、喜欢的动画角色配音、或任何一段清晰人声。给它起个名字，之后在「故事」页「谁来讲」里就能选到。</p>
+        <label class="field">声纹名字</label>
+        <input type="text" id="customCloneName" placeholder="例如：爷爷本声 / 小猪佩奇 / 我的音色" />
+        <label class="field">性别（用于归类到爸爸/妈妈声线下拉）</label>
+        <select id="customCloneGender">
+          <option value="male">男声</option>
+          <option value="female" selected>女声</option>
+        </select>
+        <label class="field">选择录音文件（m4a / mp3 / wav，10秒–5分钟，≤20MB）</label>
+        <input type="file" id="customCloneFile" accept="audio/*" />
+        <p class="tip">录制建议：安静环境、平稳朗读、句间停 1–2 秒、不要背景音乐。越长越好（2–3 分钟最佳）。</p>
+        <div class="actions">
+          <button class="btn blue" id="customCloneBtn">🧬 克隆自定义声纹</button>
+        </div>
+        <div class="status" id="customCloneStatus"></div>
+
         <div class="section-title">已克隆的声纹</div>
         <div id="clonedList"></div>
       </div>
@@ -137,6 +155,7 @@
   <footer>纯静态 · MiniMax / 腾讯云双模式 · 密钥只存在于本机</footer>
 
   <audio id="player" controls style="display:none"></audio>
+  <button id="playPauseBtn" title="暂停 / 继续" style="display:none">⏸ 暂停</button>
 
   <!-- 密钥弹窗 -->
   <div class="modal-mask" id="keyModal">

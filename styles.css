@@ -156,3 +156,17 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px
   border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer;
 }
 .chip:active { background: #FFF0E6; }
+
+/* 浮动暂停 / 继续按钮（播放时出现在右下角） */
+#playPauseBtn {
+  position: fixed; right: 18px; bottom: 22px; z-index: 60;
+  width: 56px; height: 56px; border-radius: 50%;
+  border: none; cursor: pointer;
+  background: var(--pink-d); color: #fff;
+  font-size: 15px; font-weight: 700; line-height: 1.1;
+  box-shadow: 0 8px 22px rgba(245, 107, 134, 0.45);
+  display: none; /* 默认隐藏，播放时由 JS 显示 */
+  align-items: center; justify-content: center;
+  text-align: center; padding: 0;
+}
+#playPauseBtn:active { transform: scale(.94); }
