@@ -654,11 +654,13 @@
     // 自定义故事朗读
     $("#customStoryBtn").addEventListener("click", () => doCustomNarrate($("#customStoryStatus"), $("#customStoryBtn")));
 
-    // 声纹克隆
+    // 声纹克隆（爸爸 / 妈妈 / 自定义任意人声）
     $("#cloneBtn").addEventListener("click", async () => {
       const file = $("#cloneFile").files[0];
       const role = $("#cloneRole").value;
-      const label = $("#cloneLabel").value.trim() || (role === "papa" ? "爸爸声纹" : "妈妈声纹");
+      const gender = $("#cloneGender").value;
+      const defaultLabel = role === "papa" ? "爸爸声纹" : role === "mama" ? "妈妈声纹" : "自定义声纹";
+      const label = $("#cloneLabel").value.trim() || defaultLabel;
       const st = $("#cloneStatus");
       if (!file) { st.className = "status err"; st.textContent = "请先选择录音文件"; return; }
       if (file.size > 20 * 1024 * 1024) { st.className = "status err"; st.textContent = "文件超过 20MB"; return; }
@@ -671,70 +673,35 @@
         if (getMode() === "tcloud") {
           const vid = await tcClone(file, role + "_" + Date.now().toString(36), role, st);
           const arr = getTcCloned();
-          arr.push({ voice_id: vid, label: label, gender: role === "papa" ? "male" : "female", role: role });
+          arr.push({ voice_id: vid, label: label, gender: gender, role: role });
           saveTcCloned(arr);
           if (role === "papa") localStorage.setItem(LS.tcPapa, vid);
-          else localStorage.setItem(LS.tcMama, vid);
+          else if (role === "mama") localStorage.setItem(LS.tcMama, vid);
           refreshNarratorSelect();
           st.className = "status ok";
-          st.textContent = "✅ 腾讯云克隆成功！已自动设为" + (role === "papa" ? "爸爸" : "妈妈") + "声线，可在「故事」页「谁来讲」里选用。";
+          st.textContent = "✅ 声纹「" + label + "」克隆成功！可在「故事」页「谁来讲」里选用。";
         } else {
           await mmClone(file, voiceId);
-          await idbPut("sample_" + role, file); // 存样本，便于一键刷新
+          await idbPut("sample_" + voiceId, file); // 存样本，便于一键刷新（新逻辑优先按 voiceId 查）
+          if (role === "papa" || role === "mama") await idbPut("sample_" + role, file); // 兼容旧刷新按钮
           const arr = getCloned();
-          arr.push({ voice_id: voiceId, label: label, gender: role === "papa" ? "male" : "female", role: role });
+          arr.push({ voice_id: voiceId, label: label, gender: gender, role: role });
           saveCloned(arr);
           if (role === "papa") localStorage.setItem(LS.papa, voiceId);
-          else localStorage.setItem(LS.mama, voiceId);
+          else if (role === "mama") localStorage.setItem(LS.mama, voiceId);
           refreshVoiceSelects(); renderClonedList();
           st.className = "status ok";
-          st.textContent = "✅ 克隆成功！已自动设为" + (role === "papa" ? "爸爸" : "妈妈") + "声线";
+          st.textContent = "✅ 声纹「" + label + "」克隆成功！可在「故事」页「谁来讲」里选用。";
         }
       } catch (err) {
         console.error(err);
         st.className = "status err"; st.textContent = "❌ " + friendlyFetchErr(err);
       } finally { btn.disabled = false; btn.innerHTML = old; }
     });
-
-    // 自定义声纹克隆（克隆任意人的声音，自定义命名）
-    $("#customCloneBtn").addEventListener("click", async () => {
-      const file = $("#customCloneFile").files[0];
-      const name = $("#customCloneName").value.trim();
-      const gender = $("#customCloneGender").value;
-      const st = $("#customCloneStatus");
-      if (!name) { st.className = "status err"; st.textContent = "请先给声纹起个名字"; return; }
-      if (!file) { st.className = "status err"; st.textContent = "请先选择录音文件"; return; }
-      if (file.size > 20 * 1024 * 1024) { st.className = "status err"; st.textContent = "文件超过 20MB"; return; }
-      const btn = $("#customCloneBtn");
-      btn.disabled = true; const old = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner"></span>克隆中';
-      st.className = "status"; st.textContent = "上传并克隆声纹（约 1 分钟）……";
-      const voiceId = genVoiceId("custom");
-      try {
-        if (getMode() === "tcloud") {
-          const vid = await tcClone(file, "custom_" + Date.now().toString(36), "custom", st);
-          const arr = getTcCloned();
-          arr.push({ voice_id: vid, label: name, gender: gender, role: "custom" });
-          saveTcCloned(arr);
-          refreshNarratorSelect();
-          st.className = "status ok";
-          st.textContent = "✅ 自定义声纹「" + name + "」克隆成功！已可在「故事」页「谁来讲」里选用。";
-        } else {
-          await mmClone(file, voiceId);
-          await idbPut("sample_" + voiceId, file); // 存样本，便于一键刷新
-          const arr = getCloned();
-          arr.push({ voice_id: voiceId, label: name, gender: gender, role: "custom" });
-          saveCloned(arr);
-          refreshVoiceSelects(); renderClonedList();
-          st.className = "status ok";
-          st.textContent = "✅ 自定义声纹「" + name + "」克隆成功！已可在「故事」页「谁来讲」里选用。";
-        }
-        $("#customCloneName").value = "";
-        $("#customCloneFile").value = "";
-      } catch (err) {
-        console.error(err);
-        st.className = "status err"; st.textContent = "❌ " + friendlyFetchErr(err);
-      } finally { btn.disabled = false; btn.innerHTML = old; }
+    // 选择「爸爸/妈妈」时自动同步性别下拉，避免用户忘记改性别导致声纹没进对应下拉
+    $("#cloneRole").addEventListener("change", (e) => {
+      if (e.target.value === "papa") $("#cloneGender").value = "male";
+      else if (e.target.value === "mama") $("#cloneGender").value = "female";
     });
 
     // 刷新已克隆声纹（MiniMax 7 天不用会过期）

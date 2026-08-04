@@ -86,13 +86,20 @@
         </div>
 
         <div class="section-title">上传并克隆新声纹</div>
+        <p class="tip">除了爸爸妈妈，也可以克隆爷爷奶奶、喜欢的动画角色配音、或任何一段清晰人声。</p>
         <label class="field">这段录音是谁的？</label>
         <select id="cloneRole">
           <option value="papa">爸爸</option>
           <option value="mama" selected>妈妈</option>
+          <option value="custom">自定义（自定义命名）</option>
         </select>
         <label class="field">给声纹起个名字</label>
-        <input type="text" id="cloneLabel" placeholder="例如：爸爸本声 / 妈妈本声" />
+        <input type="text" id="cloneLabel" placeholder="例如：爸爸本声 / 妈妈本声 / 爷爷本声 / 小猪佩奇" />
+        <label class="field">性别归类（用于故事页的爸爸/妈妈声线下拉）</label>
+        <select id="cloneGender">
+          <option value="male">男声</option>
+          <option value="female" selected>女声</option>
+        </select>
         <label class="field">选择录音文件（m4a / mp3 / wav，10秒–5分钟，≤20MB）</label>
         <input type="file" id="cloneFile" accept="audio/*" />
         <p class="tip">录制建议：安静环境、平稳朗读、句间停 1–2 秒、不要背景音乐。越长越好（2–3 分钟最佳）。</p>
@@ -103,23 +110,6 @@
         <div class="actions">
           <button class="btn" id="testMmBtn">🌐 测试 MiniMax 连通性</button>
         </div>
-
-        <div class="section-title">自定义声纹（克隆任意人的声音）</div>
-        <p class="tip">除了爸爸妈妈，你也可以克隆爷爷奶奶、喜欢的动画角色配音、或任何一段清晰人声。给它起个名字，之后在「故事」页「谁来讲」里就能选到。</p>
-        <label class="field">声纹名字</label>
-        <input type="text" id="customCloneName" placeholder="例如：爷爷本声 / 小猪佩奇 / 我的音色" />
-        <label class="field">性别（用于归类到爸爸/妈妈声线下拉）</label>
-        <select id="customCloneGender">
-          <option value="male">男声</option>
-          <option value="female" selected>女声</option>
-        </select>
-        <label class="field">选择录音文件（m4a / mp3 / wav，10秒–5分钟，≤20MB）</label>
-        <input type="file" id="customCloneFile" accept="audio/*" />
-        <p class="tip">录制建议：安静环境、平稳朗读、句间停 1–2 秒、不要背景音乐。越长越好（2–3 分钟最佳）。</p>
-        <div class="actions">
-          <button class="btn blue" id="customCloneBtn">🧬 克隆自定义声纹</button>
-        </div>
-        <div class="status" id="customCloneStatus"></div>
 
         <div class="section-title">已克隆的声纹</div>
         <div id="clonedList"></div>
